@@ -12,3 +12,5 @@ def category_signal(sender, instance, created, **kwargs):
 def todo_signal(sender, instance, created, **kwargs):
      if created:
          print(f'{instance.title} created successfully!')
+
+

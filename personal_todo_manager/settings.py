@@ -36,7 +36,7 @@ INSTALLED_APPS = [
     # Local apps
     'accounts',
     'todos.apps.TodosConfig',
-    'teams',
+    'teams.apps.TeamsConfig',
 ]
 
 MIDDLEWARE = [
