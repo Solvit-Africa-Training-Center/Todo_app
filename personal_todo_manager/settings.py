@@ -18,7 +18,6 @@ ALLOWED_HOSTS = []
 
 # Application definition
 INSTALLED_APPS = [
-
     'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -36,7 +35,7 @@ INSTALLED_APPS = [
 
     # Local apps
     'accounts',
-    'todos',
+    'todos.apps.TodosConfig',
     'teams',
 ]
 
@@ -79,18 +78,10 @@ DATABASES = {
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',},
 ]
 
 # Internationalization
@@ -124,7 +115,7 @@ REST_AUTH = {
     'JWT_AUTH_SAMESITE': 'Lax',
 }
 
-# Static files
+# Static and Media files
 STATIC_URL = 'static/'
 MEDIA_URL = 'media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
@@ -138,12 +129,16 @@ CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 
-# Email Configuration
-EEMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# Celery tasks run synchronously in tests (important!)
+CELERY_TASK_ALWAYS_EAGER = True
+CELERY_TASK_EAGER_PROPAGATES = True
+
+# Email Configuration (fixed typo in EMAIL_BACKEND)
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'egide1234567@gmail.com'  # Your real email address
-EMAIL_HOST_PASSWORD = 'ncyi cazc wbxl dxip'  # Here is where you add the password
+EMAIL_HOST_USER = os.getenv('EMAIL_USER', 'egide1234567@gmail.com')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_PASSWORD', 'ncyi cazc wbxl dxip')  # Consider using env variables for secrets
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 ADMINS = [('Admin', EMAIL_HOST_USER)]
