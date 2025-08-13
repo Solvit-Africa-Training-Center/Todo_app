@@ -3,9 +3,10 @@ from rest_framework.response import Response
 from rest_framework import status, permissions
 from django.shortcuts import get_object_or_404
 from django.db import IntegrityError
-from .models import Team, Membership
-from .serializers import TeamSerializer, MembershipSerializer
-from .permissions import IsTeamAdmin
+from .models import *
+from .serializers import TeamSerializer, MembershipSerializer, TodoSerializer
+from .permissions import IsTeamAdmin, IsTeamMember
+
 
 # Team Operations
 @api_view(['GET', 'POST'])
@@ -29,6 +30,7 @@ def team_list(request):
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+
 @api_view(['GET', 'PUT', 'DELETE'])
 @permission_classes([permissions.IsAuthenticated, IsTeamAdmin])  # Consistent permissions module usage
 def team_detail(request, pk):
@@ -48,6 +50,7 @@ def team_detail(request, pk):
     elif request.method == 'DELETE':
         team.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 # Membership Operations
 @api_view(['GET', 'POST'])
@@ -101,6 +104,7 @@ def member_list(request, team_pk):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+
 @api_view(['DELETE', 'PATCH'])
 @permission_classes([permissions.IsAuthenticated, IsTeamAdmin])  # Consistent permissions module usage
 def member_detail(request, team_pk, pk):
@@ -141,3 +145,50 @@ def member_detail(request, team_pk, pk):
             serializer.save()
             return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+# Todo Operations
+@api_view(['GET', 'POST'])
+@permission_classes([permissions.IsAuthenticated, IsTeamMember])
+def team_todo_list(request, team_pk):
+    team = get_object_or_404(Team, pk=team_pk)
+
+    if request.method == 'GET':
+        todos = Todo.objects.filter(team=team)
+        serializer = TodoSerializer(todos, many=True)
+        return Response(serializer.data)
+
+    elif request.method == 'POST':
+        serializer = TodoSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(created_by=request.user, team=team)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['GET', 'PUT', 'DELETE'])
+@permission_classes([permissions.IsAuthenticated, IsTeamMember])
+def team_todo_detail(request, team_pk, pk):
+    todo = get_object_or_404(Todo, pk=pk, team_id=team_pk)
+
+    if request.method == 'GET':
+        serializer = TodoSerializer(todo)
+        return Response(serializer.data)
+
+    elif request.method == 'PUT':
+        serializer = TodoSerializer(todo, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    elif request.method == 'DELETE':
+        # Only allow deletion by creator or team admin
+        if todo.created_by == request.user or \
+                Membership.objects.filter(team=todo.team, user=request.user, role='ADMIN').exists():
+            todo.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(
+            {'error': 'You do not have permission to delete this todo'},
+            status=status.HTTP_403_FORBIDDEN
+        )
