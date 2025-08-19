@@ -47,4 +47,3 @@ def login(request):
     serializer = UserSerializer(user)
 
     return Response({"refresh": str(refresh), "access": str(refresh.access_token), "user": serializer.data}, status=status.HTTP_200_OK)
-

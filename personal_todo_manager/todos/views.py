@@ -97,3 +97,28 @@ def category_detail(request, pk):
     elif request.method == 'DELETE':
         category.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated, IsOwner])
+def completed_tados(request):
+    if request.method == 'GET':
+        completed_tasks = Todo.objects.filter(owner=request.user, complete=True)
+        serializer = TodoSerializer(completed_tasks, many=True)
+
+        return Response({'count': len(completed_tasks), 'data': serializer.data}, status=status.HTTP_200_OK)
+    else:
+        return Response(status=status.HTTP_405_METHOD_NOT_ALLOWED)
+
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated, IsOwner])
+def pending_todos(request):
+    if request.method == 'GET':
+        pending_tasks = Todo.objects.filter(owner=request.user, complete=False)
+        serializer = TodoSerializer(pending_tasks, many=True)
+
+        return Response({'count': len(pending_tasks), 'data': serializer.data}, status=status.HTTP_200_OK)
+    else:
+        return Response(status=status.HTTP_405_METHOD_NOT_ALLOWED)
