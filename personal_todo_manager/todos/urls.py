@@ -9,4 +9,8 @@ urlpatterns = [
     # Category endpoints
     path('categories/', views.category_list, name='category-list'),
     path('categories/<int:pk>/', views.category_detail, name='category-detail'),
+
+    #retrieve completed todos and pending
+    path('completed/', views.completed_tados, name='completed-list'),
+    path('pending/', views.pending_todos, name='pending-list'),
 ]
